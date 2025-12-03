@@ -1,0 +1,541 @@
+{
+  "name": "Case Test",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Y_bPGvovby-CWO0ZR5JPuB89thYBJATwKcv1lPLi4yM",
+          "mode": "list",
+          "cachedResultName": "LinkeIn post report",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Y_bPGvovby-CWO0ZR5JPuB89thYBJATwKcv1lPLi4yM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Y_bPGvovby-CWO0ZR5JPuB89thYBJATwKcv1lPLi4yM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{$now.format('yyyy/MM/dd HH:mm')}}",
+            "Draft (Agent A)": "={{ $('Agent A Verifier').item.json.candidates[0].content.parts[0].text }}",
+            "Original Topic": "={{ $('Entrance Webhook').item.json.params.topic }}",
+            "Final Version (Agent B)": "={{'Critique: ' + $json.critique + '\\n\\nFinal Version: ' + $json.final_post}}",
+            "Total Tokens Used": "={{ $('Final Version (Agent B)').item.json.usageMetadata.totalTokenCount + $('Draft (Agent A)').item.json.usageMetadata.totalTokenCount }} ",
+            "Estimate Price": "={{\nNumber(\n  (\n    (\n      $('Final Version (Agent B)').item.json.usageMetadata.promptTokenCount\n      +\n      $('Draft (Agent A)').item.json.usageMetadata.promptTokenCount\n      +\n      $('Agent A Verifier').item.json.usageMetadata.promptTokenCount\n      +\n      $('Agent B Verifier').item.json.usageMetadata.promptTokenCount\n    )\n    * \n    (1.25 / 1000000)\n  )\n  + \n  (\n    (\n      $('Draft (Agent A)').item.json.usageMetadata.thoughtsTokenCount\n        +\n      $('Draft (Agent A)').item.json.usageMetadata.candidatesTokenCount\n    )\n    +\n    (\n      $('Final Version (Agent B)').item.json.usageMetadata.thoughtsTokenCount\n      + \n      $('Final Version (Agent B)').item.json.usageMetadata.candidatesTokenCount\n    )\n    +\n    (\n      $('Agent A Verifier').item.json.usageMetadata.thoughtsTokenCount\n      +\n      $('Agent A Verifier').item.json.usageMetadata.candidatesTokenCount\n    )\n    +\n    (\n      $('Agent B Verifier').item.json.usageMetadata.thoughtsTokenCount\n      +\n      $('Agent B Verifier').item.json.usageMetadata.candidatesTokenCount\n    )\n  )\n  * \n  (10 / 1000000)\n)\n.toLocaleString(\"en-US\", { style: \"currency\", currency: \"USD\", minimumFractionDigits: 6 })\n}}\n"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Original Topic",
+              "displayName": "Original Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Draft (Agent A)",
+              "displayName": "Draft (Agent A)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Final Version (Agent B)",
+              "displayName": "Final Version (Agent B)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total Tokens Used",
+              "displayName": "Total Tokens Used",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estimate Price",
+              "displayName": "Estimate Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3120,
+        512
+      ],
+      "id": "c2f654d4-c738-4743-b9de-4c567c6629e3",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SlKate4TSDQRkbch",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a LinkedIn post writer, make it intersting to catch readers from the topic receive.\nGo straight to the point, don't reply anithing but what was requested, no introduction, no sugestions, just what you were asked for.\nUse normal text format, no markdown or json.",
+              "role": "model"
+            },
+            {
+              "content": "=Write a short LinkedIn post about  {{ $json.params.topic }}."
+            }
+          ]
+        },
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        512
+      ],
+      "id": "a53c96e1-a572-4bf9-8faa-864678dd1829",
+      "name": "Draft (Agent A)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "eKmaeN9AUSegkoUK",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a Strict Editor. You hate generic buzzwords. Critique the draft and provide a revised, punchier version.\n\nDon't reply anithing but what was requested, no introduction, no sugestions, just what you were asked for.\n\nGive the reply in a JSON structure dividing by critique and final_post.",
+              "role": "model"
+            },
+            {
+              "content": "={{ $json.candidates[0].content.parts[0].text }}"
+            }
+          ]
+        },
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        2192,
+        512
+      ],
+      "id": "dd037578-7f9d-4480-ab9c-135bb6c1fd83",
+      "name": "Final Version (Agent B)",
+      "retryOnFail": true,
+      "notesInFlow": false,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "eKmaeN9AUSegkoUK",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a4c629a2-6e57-4fa6-a596-efe51926c670",
+              "leftValue": "={{ $json.params.topic }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        608
+      ],
+      "id": "5e665de6-83c7-49e2-b61f-5e6ebf81fa2a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an end flow verifier and a backup strict editor. Your job is to check if Agent B's response is accurate to the prompt specifications and the topic, recognizing if the AI output is too long or if it is hallucinating.\n\nAgent B Instructions for Verification:\n* The goal is to provide a critique and a revised, punchier version.\n* Do not reply with anything other than what was requested.\n* The output format MUST be a valid JSON string (or equivalent) containing ONLY the \"critique\" and \"final_post\" keys.\n* Exact Expected Format: {\"critique\": \"The post critique.\", \"final_post\": \"The revised final post.\"}\n\nYour Task:\n1. Verify that the response is strictly relevant to the topic.\n2. Verify that the response RIGOROUSLY ADHERES to the Exact Expected Format: {\"critique\": \"...\", \"final_post\": \"...\"}.\n3. Verify that the response is excessively long or contains any accompanying text outside of the format.\n\nYour Output:\n* If the response is accurate and adheres to the EXACT format, repeat the Agent B response exactly as received.\n* If the response is not accurate or violates the format, recreate the critique and final_post based on the Topic and the instructions, maintaining the EXACT format: {\"critique\": \"...\", \"final_post\": \"...\"}.",
+              "role": "model"
+            },
+            {
+              "content": "=Topic to be Verified: {{ $('Entrance Webhook').item.json.params.topic }}\n\nAgent B Response: \n{{ $json.candidates[0].content.parts[0].text }}"
+            }
+          ]
+        },
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        2544,
+        512
+      ],
+      "id": "b7ee59ff-c4ef-4758-b9a0-4a726a53ede0",
+      "name": "Agent B Verifier",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "eKmaeN9AUSegkoUK",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a flow verifier, and your job is to inspect the output of Agent A.\n\nAgent A Instructions for Verification:\n* Create a LinkedIn post based on the topic.\n* Make it interesting to catch readers.\n* Go straight to the point, no introduction, suggestions, or anything other than the post.\n* Use normal text format, no markdown or json.\n\nYour Task:\n1. Verify that the response is relevant to the topic.\n2. Verify that the text is excessively long (indicating hallucination/drifting from the objective).\n\nYour Output:\n* If the response is accurate and adheres to the instructions, repeat the Agent A response exactly as received.\n* If the response is not accurate or violates the instructions, generate a new LinkedIn post that is interesting, gets straight to the point, and complies with all instructions based on the Topic.",
+              "role": "model"
+            },
+            {
+              "content": "=\nTopic to be Verified: {{ $('Entrance Webhook').item.json.params.topic }}\n\nAgent A Response: \n{{ $json.candidates[0].content.parts[0].text }}\n"
+            }
+          ]
+        },
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        512
+      ],
+      "id": "6964e513-d683-4acd-b909-b1be81ffe51a",
+      "name": "Agent A Verifier",
+      "retryOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "eKmaeN9AUSegkoUK",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## WebHook\nAcess the WebHook link and in the end of the URL insert the topic you want the flow to look for.\n",
+        "height": 432,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        992,
+        320
+      ],
+      "id": "094bf44e-64f6-45dc-8b9c-13820a37de9b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Response\n\n\n\n\n\n\n\n\n\n\n\nIn case the topic on the URL is empty, we give it a 400 Code and a custom JSON Error Response.",
+        "height": 320,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        656
+      ],
+      "id": "4eaa8052-cd21-4f6d-82cd-2d1b16990bac",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Tranform output into JSON structure",
+        "height": 352,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2848,
+        320
+      ],
+      "id": "11698ec2-fdc6-4cc8-960f-52a5a0a7dbbf",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Redirect to filled sheet\nOnce the flow finished the inserted URL is going to redirect you to the spreedsheet just filled.\n",
+        "height": 352,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3296,
+        320
+      ],
+      "id": "2ce67eee-4a83-4fec-8235-f79bd27e86b8",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "https://docs.google.com/spreadsheets/d/1Y_bPGvovby-CWO0ZR5JPuB89thYBJATwKcv1lPLi4yM/edit?gid=0#gid=0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        3344,
+        512
+      ],
+      "id": "974e2bd8-750a-4cf7-8d8a-d4eb604e6078",
+      "name": "Redirect URL Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"error\": \"Missing field: topic\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1552,
+        704
+      ],
+      "id": "289412e0-6ae8-403f-897c-f20a586a0028",
+      "name": "Webhook Error Response"
+    },
+    {
+      "parameters": {
+        "path": "/:topic",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        1040,
+        608
+      ],
+      "id": "dc974c4d-e565-462a-85db-09d7c43ab948",
+      "name": "Entrance Webhook",
+      "webhookId": "9135b993-6222-4413-bbb7-f97cb827305d"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $json.candidates[0].content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2896,
+        512
+      ],
+      "id": "52a58277-0e62-44af-a1cd-0da6fe0a9b78",
+      "name": "JSON Structure"
+    },
+    {
+      "parameters": {
+        "content": "# Verifiers\nVerify if the Agents answer has any hallucinations or mistake to what was required.",
+        "height": 352,
+        "width": 960
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        320
+      ],
+      "id": "f86917a8-34af-4513-8267-62e61c238399",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Draft (Agent A)": {
+      "main": [
+        [
+          {
+            "node": "Agent A Verifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Version (Agent B)": {
+      "main": [
+        [
+          {
+            "node": "Agent B Verifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Draft (Agent A)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Webhook Error Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Redirect URL Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent B Verifier": {
+      "main": [
+        [
+          {
+            "node": "JSON Structure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent A Verifier": {
+      "main": [
+        [
+          {
+            "node": "Final Version (Agent B)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrance Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JSON Structure": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4c602ab4-d1ea-4926-a9b4-585d7cfd4da0",
+  "meta": {
+    "instanceId": "5d4b176542b5522689ece7777ddde7c2682ad0c76072bfce2079d84997d3d5d2"
+  },
+  "id": "pYVDZrDBa9zaDEkc",
+  "tags": []
+}
